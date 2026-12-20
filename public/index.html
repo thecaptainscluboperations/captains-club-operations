@@ -1202,7 +1202,30 @@
   <!-- ===================================================================== -->
   <script>
     const AUTH_SESSION_KEY = 'captains_club_auth_city';
-    const CITY_ACCESS_PASSWORD = 'TcCp00l$2027';
+
+    // City-to-Email mapping for Firebase Authentication
+    const CITY_EMAILS = {
+      'GCC': 'gcc@cclub.com',
+      'DUBAI': 'dxb@cclub.com',
+      'ABU DHABI': 'auh@cclub.com',
+      'KUWAIT CITY': 'kuwait@cclub.com',
+      'JEDDAH': 'jeddah@cclub.com',
+      'AL MANAMA': 'manama@cclub.com',
+      'RAS AL KHAIMAH': 'rak@cclub.com',
+      'MUSCAT': 'muscat@cclub.com',
+      'DOHA': 'doha@cclub.com'
+    };
+
+    // Reverse lookup: map authenticated Firebase email back to City name
+    const EMAIL_TO_CITY = Object.fromEntries(
+      Object.entries(CITY_EMAILS).map(([city, email]) => [email.toLowerCase(), city])
+    );
+
+    // Bridge hooks filled by the Firebase module script below
+    window.firebaseAuthHooks = {
+      signIn: async () => { throw new Error('Authentication service is still initializing. Please try again in a moment.'); },
+      signOut: async () => {}
+    };
 
     function getAuthCity() {
       try { return sessionStorage.getItem(AUTH_SESSION_KEY) || ''; } catch (err) { return ''; }
@@ -1237,42 +1260,41 @@
 
       const isGcc = city === 'GCC';
 
-      // Restrict or enable Inspections city selector & history filter
-      const inspCity = document.getElementById('city-select');
-      if (inspCity) {
-        inspCity.disabled = !isGcc;
-        if (!isGcc) {
-          inspCity.value = city;
+      // Inspections module city select & history filter
+      const inspCitySelect = document.getElementById('city-select');
+      if (inspCitySelect) {
+        inspCitySelect.disabled = !isGcc;
+        if (!isGcc && FLEET_DIRECTORY[city]) {
+          inspCitySelect.value = city;
           if (typeof handleCityChange === 'function') handleCityChange();
         }
       }
-      const inspHistCity = document.getElementById('history-city-filter');
-      if (inspHistCity) {
-        if (isGcc) {
-          inspHistCity.disabled = false;
-          inspHistCity.value = 'ALL';
-        } else {
-          inspHistCity.value = city;
-          inspHistCity.disabled = true;
-        }
+      const inspHistFilter = document.getElementById('history-city-filter');
+      if (inspHistFilter) {
+        inspHistFilter.disabled = !isGcc;
+        inspHistFilter.value = isGcc ? 'ALL' : city;
+        if (typeof renderHistoryList === 'function') renderHistoryList();
       }
 
-      // Refresh dropdowns & tables for all modules based on city access
+      // Inventory module
       if (typeof invPopulateCityDropdown === 'function') invPopulateCityDropdown();
       if (typeof invRenderAll === 'function') invRenderAll();
+
+      // Registrations (Boats Licenses) module
       if (typeof regPopulateCityDropdowns === 'function') regPopulateCityDropdowns();
       if (typeof regRenderTable === 'function') regRenderTable();
-      if (typeof renderHistoryList === 'function') renderHistoryList();
 
-      switchModule('home');
+      // Landing dashboard
+      if (typeof refreshHomeDashboard === 'function') refreshHomeDashboard();
     }
 
-    function handleAppLogin(e) {
+    async function handleAppLogin(e) {
       e.preventDefault();
       const city = (document.getElementById('login-city')?.value || '').trim();
       const password = document.getElementById('login-password')?.value || '';
       const errBox = document.getElementById('login-error-msg');
       const errText = document.getElementById('login-error-text');
+      const submitBtn = e.target.querySelector('button[type="submit"]');
 
       if (!city) {
         if (errText) errText.textContent = 'Please select your city.';
@@ -1280,20 +1302,51 @@
         return;
       }
 
-      if (password !== CITY_ACCESS_PASSWORD) {
-        if (errText) errText.textContent = 'Incorrect password for ' + city + '. Please try again.';
+      const email = CITY_EMAILS[city];
+      if (!email) {
+        if (errText) errText.textContent = 'No email configured for ' + city + '.';
         if (errBox) errBox.classList.remove('hidden');
         return;
       }
 
       if (errBox) errBox.classList.add('hidden');
-      try { sessionStorage.setItem(AUTH_SESSION_KEY, city); } catch (err) {}
-      document.getElementById('login-password').value = '';
-      applyLoggedInCity(city);
-      if (typeof showToast === 'function') showToast('Signed in for ' + city, 'check-circle');
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span>Signing in...</span>';
+      }
+
+      try {
+        await window.firebaseAuthHooks.signIn(email, password);
+        document.getElementById('login-password').value = '';
+        // onAuthStateChanged in the Firebase module handles setting session & unlocking the dashboard
+      } catch (err) {
+        let friendlyMsg = 'Incorrect password for ' + city + '. Please try again.';
+        if (err && err.code === 'auth/too-many-requests') {
+          friendlyMsg = 'Too many failed attempts. Please wait a moment and try again.';
+        } else if (err && err.code === 'auth/user-not-found') {
+          friendlyMsg = 'Account (' + email + ') is not set up in Firebase Auth yet.';
+        } else if (err && err.code === 'auth/network-request-failed') {
+          friendlyMsg = 'Network error. Check your internet connection and try again.';
+        } else if (err && err.message && !err.code) {
+          friendlyMsg = err.message;
+        }
+        if (errText) errText.textContent = friendlyMsg;
+        if (errBox) errBox.classList.remove('hidden');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnHtml;
+        }
+      }
     }
 
-    function handleAppLogout() {
+    async function handleAppLogout() {
+      try {
+        await window.firebaseAuthHooks.signOut();
+      } catch (err) {
+        console.warn('Sign out warning:', err);
+      }
       try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch (err) {}
       const loginScreen = document.getElementById('app-login-screen');
       if (loginScreen) loginScreen.classList.remove('hidden');
@@ -1305,11 +1358,9 @@
     }
 
     function initAuthGate() {
-      let savedCity = '';
-      try { savedCity = sessionStorage.getItem(AUTH_SESSION_KEY) || ''; } catch (err) {}
-      if (savedCity) {
-        applyLoggedInCity(savedCity);
-      } else {
+      // Keep login screen visible until Firebase onAuthStateChanged confirms an active session
+      const savedCity = getAuthCity();
+      if (!savedCity) {
         const loginScreen = document.getElementById('app-login-screen');
         if (loginScreen) loginScreen.classList.remove('hidden');
       }
@@ -3036,7 +3087,12 @@
   <!-- Safe Asynchronous Firebase Cloud Sync Module -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const DEFAULT_FIREBASE_CONFIG = {
@@ -3051,13 +3107,20 @@
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'captains-club-operations';
     let db = null, auth = null, currentUser = null;
+    let unsubscribes = [];
+
+    function clearRealtimeSubscriptions() {
+      unsubscribes.forEach(unsub => { try { unsub(); } catch (e) {} });
+      unsubscribes = [];
+    }
 
     function subscribeRealtime() {
       if (!db || !currentUser) return;
+      clearRealtimeSubscriptions();
 
       // 1. Weekly Inspections Sync
       const inspectionsCol = collection(db, 'artifacts', appId, 'public', 'data', 'inspections');
-      onSnapshot(inspectionsCol, (snapshot) => {
+      unsubscribes.push(onSnapshot(inspectionsCol, (snapshot) => {
         const fetchedReports = [];
         snapshot.forEach(docSnap => fetchedReports.push(docSnap.data()));
         fetchedReports.sort((a, b) => new Date(b.createdAt || b.date) - new Date(a.createdAt || a.date));
@@ -3067,11 +3130,11 @@
         refreshHomeDashboard();
         const historyTab = document.getElementById('tab-history');
         if (historyTab && !historyTab.classList.contains('hidden')) renderHistoryList();
-      }, (err) => console.warn("Inspections snapshot warning:", err));
+      }, (err) => console.warn("Inspections snapshot warning:", err)));
 
       // 2. Spare Parts Inventory Sync
       const inventoryCol = collection(db, 'artifacts', appId, 'public', 'data', 'inventory');
-      onSnapshot(inventoryCol, (snapshot) => {
+      unsubscribes.push(onSnapshot(inventoryCol, (snapshot) => {
         if (snapshot.empty) return;
         const fetchedTx = [];
         snapshot.forEach(docSnap => fetchedTx.push(docSnap.data()));
@@ -3079,11 +3142,11 @@
         invSaveTransactions(fetchedTx);
         invRenderAll();
         refreshHomeDashboard();
-      }, (err) => console.warn("Inventory snapshot warning:", err));
+      }, (err) => console.warn("Inventory snapshot warning:", err)));
 
       // 3. Boats Licenses Sync (Metadata)
       const registrationsCol = collection(db, 'artifacts', appId, 'public', 'data', 'registrations');
-      onSnapshot(registrationsCol, (snapshot) => {
+      unsubscribes.push(onSnapshot(registrationsCol, (snapshot) => {
         if (snapshot.empty) return;
         const fetchedRegs = [];
         snapshot.forEach(docSnap => fetchedRegs.push(docSnap.data()));
@@ -3091,7 +3154,7 @@
         regSaveAllRecords(fetchedRegs);
         regRenderTable();
         refreshHomeDashboard();
-      }, (err) => console.warn("Registrations snapshot warning:", err));
+      }, (err) => console.warn("Registrations snapshot warning:", err)));
     }
 
     async function initFirebaseSafely() {
@@ -3104,83 +3167,106 @@
         db = getFirestore(app);
         auth = getAuth(app);
 
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          currentUser = cred.user;
-        } else {
-          const cred = await signInAnonymously(auth);
-          currentUser = cred.user;
-        }
+        // Expose Firebase Email/Password auth methods to the login form
+        window.firebaseAuthHooks.signIn = (email, password) =>
+          signInWithEmailAndPassword(auth, email, password);
+        window.firebaseAuthHooks.signOut = () =>
+          signOut(auth);
 
-        if (currentUser && db) {
-          subscribeRealtime();
-
-          // Inspections Cloud Hooks
-          window.cloudSyncHooks.publishReport = async function(report) {
-            try {
-              const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'inspections', report.id);
-              await setDoc(docRef, report);
-              showToast('Published live to cloud for colleagues!', 'cloud-upload');
-            } catch (err) {
-              console.warn("Cloud publish fallback:", err);
-              showToast('Saved locally (Cloud sync unavailable)', 'alert-circle');
+        // Drive login state & Firestore sync directly from Google's auth state
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          if (user && user.email) {
+            const matchedCity = EMAIL_TO_CITY[user.email.toLowerCase()];
+            if (matchedCity) {
+              try { sessionStorage.setItem(AUTH_SESSION_KEY, matchedCity); } catch (e) {}
+              applyLoggedInCity(matchedCity);
+              subscribeRealtime();
+              if (typeof showToast === 'function') showToast('Signed in for ' + matchedCity, 'check-circle');
+            } else {
+              console.warn('Authenticated email not mapped to a city:', user.email);
             }
-          };
-          window.cloudSyncHooks.deleteReport = async function(reportId) {
-            try {
-              const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'inspections', reportId);
-              await deleteDoc(docRef);
-            } catch (err) { console.warn("Cloud delete warning:", err); }
-          };
+          } else {
+            clearRealtimeSubscriptions();
+            try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
+            const loginScreen = document.getElementById('app-login-screen');
+            if (loginScreen) loginScreen.classList.remove('hidden');
+            if (window.lucide) lucide.createIcons();
+          }
+        });
 
-          // Inventory Cloud Hooks
-          window.cloudSyncHooks.publishInventoryTx = async function(tx) {
-            try {
-              const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'inventory', String(tx.id));
-              await setDoc(docRef, tx);
-            } catch (err) { console.warn("Inventory cloud publish warning:", err); }
-          };
-          window.cloudSyncHooks.deleteInventoryTx = async function(txId) {
-            try {
-              const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'inventory', String(txId));
-              await deleteDoc(docRef);
-            } catch (err) { console.warn("Inventory cloud delete warning:", err); }
-          };
-          window.cloudSyncHooks.resetInventoryCloud = async function(oldIds, defaultList) {
-            try {
-              for (const oldId of oldIds) {
-                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'inventory', String(oldId)));
-              }
-              for (const tx of defaultList) {
-                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'inventory', String(tx.id)), tx);
-              }
-            } catch (err) { console.warn("Inventory cloud reset warning:", err); }
-          };
+        // Inspections Cloud Hooks
+        window.cloudSyncHooks.publishReport = async function(report) {
+          if (!db || !currentUser) return;
+          try {
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'inspections', report.id);
+            await setDoc(docRef, report);
+            showToast('Published live to cloud for colleagues!', 'cloud-upload');
+          } catch (err) {
+            console.warn("Cloud publish fallback:", err);
+            showToast('Saved locally (Cloud sync unavailable)', 'alert-circle');
+          }
+        };
+        window.cloudSyncHooks.deleteReport = async function(reportId) {
+          if (!db || !currentUser) return;
+          try {
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'inspections', reportId);
+            await deleteDoc(docRef);
+          } catch (err) { console.warn("Cloud delete warning:", err); }
+        };
 
-          // Boats Licenses Cloud Hooks
-          window.cloudSyncHooks.publishRegistration = async function(record) {
-            try {
-              const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'registrations', record.id);
-              await setDoc(docRef, record);
-            } catch (err) { console.warn("Registration cloud publish warning:", err); }
-          };
-          window.cloudSyncHooks.deleteRegistration = async function(regId) {
-            try {
-              const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'registrations', regId);
-              await deleteDoc(docRef);
-            } catch (err) { console.warn("Registration cloud delete warning:", err); }
-          };
+        // Inventory Cloud Hooks
+        window.cloudSyncHooks.publishInventoryTx = async function(tx) {
+          if (!db || !currentUser) return;
+          try {
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'inventory', String(tx.id));
+            await setDoc(docRef, tx);
+          } catch (err) { console.warn("Inventory cloud publish warning:", err); }
+        };
+        window.cloudSyncHooks.deleteInventoryTx = async function(txId) {
+          if (!db || !currentUser) return;
+          try {
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'inventory', String(txId));
+            await deleteDoc(docRef);
+          } catch (err) { console.warn("Inventory cloud delete warning:", err); }
+        };
+        window.cloudSyncHooks.resetInventoryCloud = async function(oldIds, defaultList) {
+          if (!db || !currentUser) return;
+          try {
+            for (const oldId of oldIds) {
+              await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'inventory', String(oldId)));
+            }
+            for (const tx of defaultList) {
+              await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'inventory', String(tx.id)), tx);
+            }
+          } catch (err) { console.warn("Inventory cloud reset warning:", err); }
+        };
 
-          window.cloudSyncHooks.refreshCloud = function(showNotification) {
-            const spinIcon = document.getElementById('sync-spin-icon');
-            if (spinIcon) spinIcon.classList.add('animate-spin');
-            subscribeRealtime();
-            setTimeout(() => {
-              if (spinIcon) spinIcon.classList.remove('animate-spin');
-              if (showNotification) showToast('Fleet cloud logs synced!', 'cloud-check');
-            }, 500);
-          };
-        }
+        // Boats Licenses Cloud Hooks
+        window.cloudSyncHooks.publishRegistration = async function(record) {
+          if (!db || !currentUser) return;
+          try {
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'registrations', record.id);
+            await setDoc(docRef, record);
+          } catch (err) { console.warn("Registration cloud publish warning:", err); }
+        };
+        window.cloudSyncHooks.deleteRegistration = async function(regId) {
+          if (!db || !currentUser) return;
+          try {
+            const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'registrations', regId);
+            await deleteDoc(docRef);
+          } catch (err) { console.warn("Registration cloud delete warning:", err); }
+        };
+
+        window.cloudSyncHooks.refreshCloud = function(showNotification) {
+          const spinIcon = document.getElementById('sync-spin-icon');
+          if (spinIcon) spinIcon.classList.add('animate-spin');
+          subscribeRealtime();
+          setTimeout(() => {
+            if (spinIcon) spinIcon.classList.remove('animate-spin');
+            if (showNotification) showToast('Fleet cloud logs synced!', 'cloud-check');
+          }, 500);
+        };
       } catch (err) {
         console.warn("Firebase optional cloud sync skipped:", err);
       }
