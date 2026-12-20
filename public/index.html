@@ -213,7 +213,65 @@
       padding: 10px 18px;
       border: none;
       border-radius: 8px;
-  <!-- Print Styles */
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: opacity 0.15s ease;
+    }
+    .inv-btn:hover { opacity: 0.92; }
+    .inv-btn-primary { background: var(--primary); color: #fff; }
+    .inv-btn-primary:hover { background: var(--primary-light); }
+    .inv-btn-secondary { background: #e4ebf1; color: var(--text); }
+    .inv-btn-danger { background: #fdecec; color: var(--danger); }
+
+    .inv-msg {
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin-top: 12px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .inv-msg.success { background: #e6f4ea; color: var(--success); display: block; }
+    .inv-msg.error { background: #fdecec; color: var(--danger); display: block; }
+
+    .radio-row { display: flex; gap: 18px; margin-bottom: 14px; flex-wrap: wrap; }
+    .radio-row label { display: flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; }
+
+    /* Custom modal dialog (hidden by default) */
+    .inv-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 60, 93, 0.35);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .inv-modal-backdrop.open { display: flex; }
+    .inv-modal-box {
+      background: #fff;
+      border-radius: 12px;
+      max-width: 400px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.18);
+    }
+    .inv-modal-box h4 { margin: 0 0 8px; color: var(--primary); font-size: 1.1rem; font-weight: 700; }
+    .inv-modal-box p { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
+    .inv-modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
+
+    /* Collapsible Filter Dropdown */
+    .filter-dropdown-panel {
+      display: none;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .filter-dropdown-panel.open { display: block; }
+  /* Print Styles */
     @media print {
       .no-print { display: none !important; }
       body { background: white !important; color: black !important; }
