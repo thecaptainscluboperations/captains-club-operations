@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Captains Club — Operations Dashboard</title>
+  <title>The Captain's Club — Operations Dashboard</title>
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -213,66 +213,7 @@
       padding: 10px 18px;
       border: none;
       border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.92rem;
-      transition: opacity 0.15s ease, background 0.15s ease;
-    }
-    .inv-btn:hover { opacity: 0.92; }
-    .inv-btn-primary { background: var(--primary); color: #fff; }
-    .inv-btn-primary:hover { background: var(--primary-light); }
-    .inv-btn-secondary { background: #e4ebf1; color: var(--text); }
-    .inv-btn-danger { background: #fdecec; color: var(--danger); }
-
-    .inv-msg {
-      padding: 10px 14px;
-      border-radius: 8px;
-      margin-top: 12px;
-      font-size: 0.92rem;
-      display: none;
-    }
-    .inv-msg.success { background: #e6f4ea; color: var(--success); display: block; }
-    .inv-msg.error { background: #fdecec; color: var(--danger); display: block; }
-
-    .radio-row { display: flex; gap: 18px; margin-bottom: 14px; flex-wrap: wrap; }
-    .radio-row label { display: flex; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; }
-
-    /* Custom modal dialog (replaces native confirm) */
-    .inv-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(11, 60, 93, 0.35);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 1000;
-    }
-    .inv-modal-backdrop.open { display: flex; }
-    .inv-modal-box {
-      background: #fff;
-      border-radius: 12px;
-      max-width: 400px;
-      width: 100%;
-      padding: 20px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.18);
-    }
-    .inv-modal-box h4 { margin: 0 0 8px; color: var(--primary); font-size: 1.1rem; font-weight: 700; }
-    .inv-modal-box p { margin: 0 0 18px; color: var(--muted); font-size: 0.95rem; }
-    .inv-modal-actions { display: flex; justify-content: flex-end; gap: 10px; }
-
-    /* Collapsible Filter Dropdown */
-    .filter-dropdown-panel {
-      display: none;
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-    .filter-dropdown-panel.open { display: block; }
-
-    /* Print Styles */
+  <!-- Print Styles */
     @media print {
       .no-print { display: none !important; }
       body { background: white !important; color: black !important; }
@@ -285,6 +226,66 @@
 </head>
 <body class="flex flex-col min-h-screen">
 
+  <!-- LOGIN OVERLAY PAGE -->
+  <div id="app-login-screen" class="fixed inset-0 z-[100] flex items-center justify-center p-4 no-print" style="background: linear-gradient(135deg, #0b3c5d 0%, #1d5b82 55%, #328cc1 100%);">
+    <div class="w-full max-w-md bg-white rounded-2xl shadow-2xl border border-white/20 overflow-hidden">
+      <div class="p-6 sm:p-8">
+        <div class="flex flex-col items-center text-center mb-6">
+          <div class="w-14 h-14 rounded-2xl bg-[#0b3c5d] text-white flex items-center justify-center text-3xl shadow-md mb-3">
+            ⚓
+          </div>
+          <h1 class="text-2xl font-extrabold text-[#0b3c5d] tracking-tight">The Captain's Club</h1>
+          <p class="text-sm text-[#616e7c] font-medium mt-1">Operations Dashboard Login</p>
+        </div>
+
+        <form id="login-form" onsubmit="handleAppLogin(event)" class="space-y-4">
+          <div>
+            <label for="login-city" class="block text-xs font-bold uppercase tracking-wider text-[#0b3c5d] mb-1.5">Select City</label>
+            <div class="relative">
+              <i data-lucide="map-pin" class="w-4 h-4 text-[#328cc1] absolute left-3 top-3 pointer-events-none"></i>
+              <select id="login-city" required class="w-full bg-[#f8fafc] border border-[#d9e2ec] rounded-xl pl-9 pr-3 py-2.5 text-sm font-bold text-[#0b3c5d] focus:outline-none focus:ring-2 focus:ring-[#328cc1] focus:bg-white transition cursor-pointer">
+                <option value="">-- Select Your City --</option>
+                <option value="GCC">GCC (All Cities Access)</option>
+                <option value="DUBAI">DUBAI</option>
+                <option value="ABU DHABI">ABU DHABI</option>
+                <option value="MUSCAT">MUSCAT</option>
+                <option value="AL MANAMA">AL MANAMA</option>
+                <option value="DOHA">DOHA</option>
+                <option value="JEDDAH">JEDDAH</option>
+                <option value="KUWAIT CITY">KUWAIT CITY</option>
+                <option value="RAS AL KHAIMAH">RAS AL KHAIMAH</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="login-password" class="block text-xs font-bold uppercase tracking-wider text-[#0b3c5d] mb-1.5">Password</label>
+            <div class="relative">
+              <i data-lucide="lock" class="w-4 h-4 text-[#616e7c] absolute left-3 top-3 pointer-events-none"></i>
+              <input id="login-password" type="password" required placeholder="Enter city access password" class="w-full bg-[#f8fafc] border border-[#d9e2ec] rounded-xl pl-9 pr-10 py-2.5 text-sm text-[#1f2933] focus:outline-none focus:ring-2 focus:ring-[#328cc1] focus:bg-white transition" />
+              <button type="button" onclick="toggleLoginPasswordVisibility()" class="absolute right-3 top-2.5 text-[#616e7c] hover:text-[#0b3c5d]" aria-label="Toggle password visibility">
+                <i id="login-eye-icon" data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="login-error-msg" class="hidden p-3 rounded-xl bg-[#fdecec] border border-[#fecdca] text-[#b42318] text-xs font-bold flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+            <span id="login-error-text">Invalid city or password.</span>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-xl bg-[#0b3c5d] hover:bg-[#1d5b82] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <span>Sign In to Operations Home</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+      </div>
+      <div class="bg-[#f4f7f9] border-t border-[#d9e2ec] px-6 py-3 text-center">
+        <p class="text-[11px] text-[#616e7c] font-medium">Authorized Captains Club Personnel Only</p>
+      </div>
+    </div>
+  </div>
+
   <!-- GLOBAL PERSISTENT HEADER & NAVIGATION -->
   <header class="global-header no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
@@ -295,7 +296,7 @@
           </div>
           <div>
             <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-tight">
-              The Captains Club
+              The Captain's Club
             </h1>
             <p class="text-[11px] sm:text-xs text-sky-100/85 font-medium">Operations Dashboard</p>
           </div>
@@ -325,6 +326,17 @@
           <i data-lucide="file-badge" class="w-4 h-4"></i>
           <span>Boats Licenses</span>
         </button>
+        <div class="hidden md:block w-px h-6 bg-white/20 mx-1"></div>
+        <div class="flex items-center justify-between md:justify-start gap-2 pt-2 md:pt-0 border-t border-white/15 md:border-none">
+          <span id="header-auth-city" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white/15 text-sky-50 text-[11px] font-bold tracking-wide">
+            <i data-lucide="map-pin" class="w-3 h-3 text-amber-300"></i>
+            <span id="header-auth-city-text">ALL</span>
+          </span>
+          <button onclick="handleAppLogout()" class="nav-pill !bg-white/10 hover:!bg-rose-600 !text-white !py-1.5 !px-3 !text-xs" title="Sign Out">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            <span>Logout</span>
+          </button>
+        </div>
       </nav>
     </div>
   </header>
@@ -464,7 +476,7 @@
 
         <!-- Module Sub-Tabs -->
         <div class="flex items-center gap-2">
-          <button onclick="inspSwitchTab('inspection')" id="nav-inspection-btn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 bg-[#0b3c5d] text-white shadow-sm">
+          <button onclick="inspSwitchTab('inspection')" id="nav-inspection-btn" class="hidden px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 bg-[#0b3c5d] text-white shadow-sm">
             <i data-lucide="clipboard-check" class="w-4 h-4"></i>
             <span>Active Audit</span>
           </button>
@@ -779,6 +791,7 @@
           <div class="inv-toolbar">
             <h3 style="margin:0; color:var(--primary); font-weight:700;">Spare Parts Summary</h3>
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <select id="stockCityFilter" class="inv-select" style="width:auto; min-width:160px;" onchange="invRenderAll()"></select>
               <input type="text" id="searchInput" class="inv-input inv-search-box" placeholder="Search part name or boat..." oninput="invRenderAll()" />
               <button type="button" class="inv-btn inv-btn-secondary" style="padding:9px 14px; font-size:0.86rem;" onclick="invExportCSV()">Export CSV</button>
               <button type="button" class="inv-btn inv-btn-danger" style="padding:9px 14px; font-size:0.86rem;" onclick="invPromptResetData()">Reset Demo Data</button>
@@ -789,6 +802,7 @@
               <thead>
                 <tr>
                   <th>Part Name</th>
+                  <th>City</th>
                   <th>Received Qty</th>
                   <th>Used Qty</th>
                   <th>Remaining in Stock</th>
@@ -1129,6 +1143,120 @@
   <!-- JAVASCRIPT: GLOBAL NAVIGATION & LANDING DASHBOARD                     -->
   <!-- ===================================================================== -->
   <script>
+    const AUTH_SESSION_KEY = 'captains_club_auth_city';
+    const CITY_ACCESS_PASSWORD = 'TcCp00l$2027';
+
+    function getAuthCity() {
+      try { return sessionStorage.getItem(AUTH_SESSION_KEY) || ''; } catch (err) { return ''; }
+    }
+
+    function isGCCUser() {
+      return getAuthCity() === 'GCC';
+    }
+
+    function getVisibleCities() {
+      const allCities = Object.keys(CITY_BOATS);
+      const authCity = getAuthCity();
+      if (!authCity || authCity === 'GCC') return allCities;
+      return allCities.includes(authCity) ? [authCity] : allCities;
+    }
+
+    function toggleLoginPasswordVisibility() {
+      const input = document.getElementById('login-password');
+      const icon = document.getElementById('login-eye-icon');
+      if (!input) return;
+      const isPassword = input.type === 'password';
+      input.type = isPassword ? 'text' : 'password';
+      if (icon) icon.setAttribute('data-lucide', isPassword ? 'eye-off' : 'eye');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function applyLoggedInCity(city) {
+      const loginScreen = document.getElementById('app-login-screen');
+      if (loginScreen) loginScreen.classList.add('hidden');
+      const cityBadgeText = document.getElementById('header-auth-city-text');
+      if (cityBadgeText) cityBadgeText.textContent = city === 'GCC' ? 'GCC (ALL)' : city;
+
+      const isGcc = city === 'GCC';
+
+      // Restrict or enable Inspections city selector & history filter
+      const inspCity = document.getElementById('city-select');
+      if (inspCity) {
+        inspCity.disabled = !isGcc;
+        if (!isGcc) {
+          inspCity.value = city;
+          if (typeof handleCityChange === 'function') handleCityChange();
+        }
+      }
+      const inspHistCity = document.getElementById('history-city-filter');
+      if (inspHistCity) {
+        if (isGcc) {
+          inspHistCity.disabled = false;
+          inspHistCity.value = 'ALL';
+        } else {
+          inspHistCity.value = city;
+          inspHistCity.disabled = true;
+        }
+      }
+
+      // Refresh dropdowns & tables for all modules based on city access
+      if (typeof invPopulateCityDropdown === 'function') invPopulateCityDropdown();
+      if (typeof invRenderAll === 'function') invRenderAll();
+      if (typeof regPopulateCityDropdowns === 'function') regPopulateCityDropdowns();
+      if (typeof regRenderTable === 'function') regRenderTable();
+      if (typeof renderHistoryList === 'function') renderHistoryList();
+
+      switchModule('home');
+    }
+
+    function handleAppLogin(e) {
+      e.preventDefault();
+      const city = (document.getElementById('login-city')?.value || '').trim();
+      const password = document.getElementById('login-password')?.value || '';
+      const errBox = document.getElementById('login-error-msg');
+      const errText = document.getElementById('login-error-text');
+
+      if (!city) {
+        if (errText) errText.textContent = 'Please select your city.';
+        if (errBox) errBox.classList.remove('hidden');
+        return;
+      }
+
+      if (password !== CITY_ACCESS_PASSWORD) {
+        if (errText) errText.textContent = 'Incorrect password for ' + city + '. Please try again.';
+        if (errBox) errBox.classList.remove('hidden');
+        return;
+      }
+
+      if (errBox) errBox.classList.add('hidden');
+      try { sessionStorage.setItem(AUTH_SESSION_KEY, city); } catch (err) {}
+      document.getElementById('login-password').value = '';
+      applyLoggedInCity(city);
+      if (typeof showToast === 'function') showToast('Signed in for ' + city, 'check-circle');
+    }
+
+    function handleAppLogout() {
+      try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch (err) {}
+      const loginScreen = document.getElementById('app-login-screen');
+      if (loginScreen) loginScreen.classList.remove('hidden');
+      const errBox = document.getElementById('login-error-msg');
+      if (errBox) errBox.classList.add('hidden');
+      const pwdInput = document.getElementById('login-password');
+      if (pwdInput) pwdInput.value = '';
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function initAuthGate() {
+      let savedCity = '';
+      try { savedCity = sessionStorage.getItem(AUTH_SESSION_KEY) || ''; } catch (err) {}
+      if (savedCity) {
+        applyLoggedInCity(savedCity);
+      } else {
+        const loginScreen = document.getElementById('app-login-screen');
+        if (loginScreen) loginScreen.classList.remove('hidden');
+      }
+    }
+
     function switchModule(moduleName) {
       const views = {
         home: document.getElementById('app-view-home'),
@@ -1187,12 +1315,14 @@
       setTxt('home-card-inv-low', `${lowStock} Low Stock Alert${lowStock === 1 ? '' : 's'}`);
 
       // Inspection Metrics
-      const reports = Array.isArray(savedReports) ? savedReports : [];
+      const allReports = Array.isArray(savedReports) ? savedReports : [];
+      const reports = isGCCUser() ? allReports : allReports.filter(r => (r.city || '').toUpperCase() === getAuthCity());
       setTxt('home-card-insp-badge', `${reports.length} Saved Log${reports.length === 1 ? '' : 's'}`);
 
       // Registration Metrics
       if (typeof regGetAllRecords === 'function' && typeof regGetStatusInfo === 'function') {
-        const regList = regGetAllRecords();
+        const allRegs = regGetAllRecords();
+        const regList = isGCCUser() ? allRegs : allRegs.filter(r => (r.city || '').toUpperCase() === getAuthCity());
         const soonOrExp = regList.filter(r => {
           const st = regGetStatusInfo(r.expiryDate).code;
           return st === 'soon' || st === 'expired';
@@ -1201,28 +1331,32 @@
         setTxt('home-card-reg-warn', `${soonOrExp} Expiring / Expired`);
       }
 
-      // 8 City KPI Cards (Boats Available per City)
+      // City KPI Cards (Boats Available per visible city)
       const cityKpisEl = document.getElementById('home-city-kpis');
       if (cityKpisEl && typeof FLEET_DIRECTORY !== 'undefined') {
-        cityKpisEl.innerHTML = Object.entries(FLEET_DIRECTORY).map(([city, data]) => {
-          const boatCount = Array.isArray(data.boats) ? data.boats.length : 0;
-          return `
-            <div class="bg-white border border-[#d9e2ec] rounded-xl p-4 shadow-sm hover:border-[#328cc1] transition">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-[#0b3c5d] tracking-wide">${invEscapeHtml(city)}</span>
-                <i data-lucide="anchor" class="w-4 h-4 text-[#328cc1]"></i>
+        const allowedCities = getVisibleCities();
+        cityKpisEl.innerHTML = Object.entries(FLEET_DIRECTORY)
+          .filter(([city]) => allowedCities.includes(city))
+          .map(([city, data]) => {
+            const boatCount = Array.isArray(data.boats) ? data.boats.length : 0;
+            return `
+              <div class="bg-white border border-[#d9e2ec] rounded-xl p-4 shadow-sm hover:border-[#328cc1] transition">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-[#0b3c5d] tracking-wide">${invEscapeHtml(city)}</span>
+                  <i data-lucide="anchor" class="w-4 h-4 text-[#328cc1]"></i>
+                </div>
+                <p class="text-2xl sm:text-3xl font-extrabold text-[#0b3c5d] mt-2">${boatCount}</p>
+                <p class="text-[11px] text-[#616e7c] mt-0.5">${boatCount === 1 ? 'Boat Available' : 'Boats Available'}</p>
               </div>
-              <p class="text-2xl sm:text-3xl font-extrabold text-[#0b3c5d] mt-2">${boatCount}</p>
-              <p class="text-[11px] text-[#616e7c] mt-0.5">${boatCount === 1 ? 'Boat Available' : 'Boats Available'}</p>
-            </div>
-          `;
-        }).join('');
+            `;
+          }).join('');
       }
 
       // Recent Inventory Transactions (Latest 3)
       const invRecentEl = document.getElementById('home-recent-inventory');
       if (invRecentEl) {
-        const latestTx = [...txList].reverse().slice(0, 3);
+        const allowedTx = isGCCUser() ? txList : txList.filter(tx => !tx.city || tx.city === getAuthCity());
+        const latestTx = [...allowedTx].reverse().slice(0, 3);
         if (!latestTx.length) {
           invRecentEl.innerHTML = `<p class="text-xs text-[#616e7c] text-center py-6">No spare parts transactions recorded yet.</p>`;
         } else {
@@ -1712,7 +1846,7 @@
       container.innerHTML = '';
 
       const cityFilterEl = document.getElementById('history-city-filter');
-      const selectedCityFilter = cityFilterEl ? cityFilterEl.value : 'ALL';
+      const selectedCityFilter = isGCCUser() ? (cityFilterEl ? cityFilterEl.value : 'ALL') : getAuthCity();
       const filteredReports = selectedCityFilter === 'ALL'
         ? savedReports
         : savedReports.filter(r => (r.city || '').toUpperCase() === selectedCityFilter);
@@ -2128,20 +2262,39 @@
     }
 
     function invPopulateCityDropdown() {
-      const cities = Object.keys(CITY_BOATS);
-      const cityOptionsHtml = `<option value="">-- Select City --</option>` +
+      const cities = getVisibleCities();
+      const isGcc = isGCCUser();
+      const cityOptionsHtml = (isGcc ? `<option value="">-- Select City --</option>` : ``) +
         cities.map(c => `<option value="${invEscapeHtml(c)}">${invEscapeHtml(c)}</option>`).join("");
 
+      const stockCitySelect = document.getElementById("stockCityFilter");
+      if (stockCitySelect) {
+        const prevStockCity = stockCitySelect.value;
+        stockCitySelect.innerHTML = (isGcc ? `<option value="">All Cities</option>` : ``) +
+          cities.map(c => `<option value="${invEscapeHtml(c)}">${invEscapeHtml(c)}</option>`).join("");
+        stockCitySelect.disabled = !isGcc;
+        if (!isGcc && cities.length) stockCitySelect.value = cities[0];
+        else if (prevStockCity && cities.includes(prevStockCity)) stockCitySelect.value = prevStockCity;
+      }
+
       const citySelect = document.getElementById("useCity");
-      const currentVal = citySelect.value;
-      citySelect.innerHTML = cityOptionsHtml;
-      if (currentVal && CITY_BOATS[currentVal]) citySelect.value = currentVal;
+      if (citySelect) {
+        const currentVal = citySelect.value;
+        citySelect.innerHTML = cityOptionsHtml;
+        citySelect.disabled = !isGcc;
+        if (!isGcc && cities.length) citySelect.value = cities[0];
+        else if (currentVal && cities.includes(currentVal)) citySelect.value = currentVal;
+      }
       invUpdateBoatOptions();
 
       const recCitySelect = document.getElementById("recCity");
-      const currentRecVal = recCitySelect.value;
-      recCitySelect.innerHTML = cityOptionsHtml;
-      if (currentRecVal && CITY_BOATS[currentRecVal]) recCitySelect.value = currentRecVal;
+      if (recCitySelect) {
+        const currentRecVal = recCitySelect.value;
+        recCitySelect.innerHTML = cityOptionsHtml;
+        recCitySelect.disabled = !isGcc;
+        if (!isGcc && cities.length) recCitySelect.value = cities[0];
+        else if (currentRecVal && cities.includes(currentRecVal)) recCitySelect.value = currentRecVal;
+      }
     }
 
     function invUpdateBoatOptions() {
@@ -2159,10 +2312,13 @@
     function invPopulateHistoryFilters(summary) {
       const citySelect = document.getElementById("histCity");
       const prevCity = citySelect.value;
-      const cities = Object.keys(CITY_BOATS);
-      citySelect.innerHTML = `<option value="">All Cities</option>` +
+      const cities = getVisibleCities();
+      const isGcc = isGCCUser();
+      citySelect.innerHTML = (isGcc ? `<option value="">All Cities</option>` : ``) +
         cities.map(c => `<option value="${invEscapeHtml(c)}">${invEscapeHtml(c)}</option>`).join("");
-      if (prevCity && CITY_BOATS[prevCity]) citySelect.value = prevCity;
+      citySelect.disabled = !isGcc;
+      if (!isGcc && cities.length) citySelect.value = cities[0];
+      else if (prevCity && cities.includes(prevCity)) citySelect.value = prevCity;
 
       invUpdateHistoryBoatOptions();
 
@@ -2216,7 +2372,7 @@
     function invRenderHistory() {
       const transactions = invLoadTransactions();
       const dateVal = document.getElementById("histDate").value;
-      const cityVal = document.getElementById("histCity").value;
+      const cityVal = isGCCUser() ? document.getElementById("histCity").value : getAuthCity();
       const boatVal = document.getElementById("histBoat").value;
       const typeVal = document.getElementById("histType").value;
       const partVal = document.getElementById("histPart").value;
@@ -2400,7 +2556,12 @@
     }
 
     function invRenderAll() {
-      const transactions = invLoadTransactions();
+      const allTransactions = invLoadTransactions();
+      const stockCityEl = document.getElementById("stockCityFilter");
+      const selectedStockCity = isGCCUser() ? (stockCityEl ? stockCityEl.value : "") : getAuthCity();
+      const transactions = selectedStockCity
+        ? allTransactions.filter(tx => (tx.city || "") === selectedStockCity)
+        : allTransactions;
       const summary = invGetSummary(transactions);
 
       document.getElementById("kpi-unique").textContent = summary.length;
@@ -2416,27 +2577,30 @@
           )
         : summary;
 
+      const cityLabel = selectedStockCity || "All Cities";
       document.getElementById("summaryBody").innerHTML = filtered.length
         ? filtered.map(s => `
             <tr>
               <td><strong>${invEscapeHtml(s.partName)}</strong></td>
+              <td><span class="badge badge-in">${invEscapeHtml(selectedStockCity || s.cities || "All / Warehouse")}</span></td>
               <td>${s.received}</td>
               <td>${s.used}</td>
               <td><span class="badge ${s.remaining <= 3 ? "badge-low" : "badge-ok"}">${s.remaining}</span></td>
             </tr>
           `).join("")
-        : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">No matching parts found.</td></tr>`;
+        : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No matching parts found for ${invEscapeHtml(cityLabel)}.</td></tr>`;
 
-      const options = summary.map(s => `<option value="${invEscapeHtml(s.partName)}">${invEscapeHtml(s.partName)}</option>`).join("");
+      const fullSummary = invGetSummary(allTransactions);
+      const options = fullSummary.map(s => `<option value="${invEscapeHtml(s.partName)}">${invEscapeHtml(s.partName)}</option>`).join("");
       const prevRec = document.getElementById("recExistingPart").value;
       const prevUse = document.getElementById("usePart").value;
       document.getElementById("recExistingPart").innerHTML = options;
       document.getElementById("usePart").innerHTML = options;
-      if (prevRec && summary.some(s => s.partName === prevRec)) document.getElementById("recExistingPart").value = prevRec;
-      if (prevUse && summary.some(s => s.partName === prevUse)) document.getElementById("usePart").value = prevUse;
+      if (prevRec && fullSummary.some(s => s.partName === prevRec)) document.getElementById("recExistingPart").value = prevRec;
+      if (prevUse && fullSummary.some(s => s.partName === prevUse)) document.getElementById("usePart").value = prevUse;
       invUpdateAvailableHint();
 
-      invPopulateHistoryFilters(summary);
+      invPopulateHistoryFilters(fullSummary);
       invRenderHistory();
     }
 
@@ -2567,17 +2731,22 @@
     }
 
     function regPopulateCityDropdowns() {
-      const cities = Object.keys(CITY_BOATS);
-      const optionsHtml = `<option value="">-- Select City --</option>` +
+      const cities = getVisibleCities();
+      const isGcc = isGCCUser();
+      const optionsHtml = (isGcc ? `<option value="">-- Select City --</option>` : ``) +
         cities.map(c => `<option value="${invEscapeHtml(c)}">${invEscapeHtml(c)}</option>`).join("");
       const citySelect = document.getElementById("regCity");
       if (citySelect) {
         citySelect.innerHTML = optionsHtml;
+        citySelect.disabled = !isGcc;
+        if (!isGcc && cities.length) citySelect.value = cities[0];
       }
       const filterCity = document.getElementById("regFilterCity");
       if (filterCity) {
-        filterCity.innerHTML = `<option value="">All Cities</option>` +
+        filterCity.innerHTML = (isGcc ? `<option value="">All Cities</option>` : ``) +
           cities.map(c => `<option value="${invEscapeHtml(c)}">${invEscapeHtml(c)}</option>`).join("");
+        filterCity.disabled = !isGcc;
+        if (!isGcc && cities.length) filterCity.value = cities[0];
       }
       regUpdateBoatOptions();
     }
@@ -2714,7 +2883,8 @@
     }
 
     function regRenderTable() {
-      const list = regGetAllRecords();
+      const allRecords = regGetAllRecords();
+      const list = isGCCUser() ? allRecords : allRecords.filter(r => (r.city || "").toUpperCase() === getAuthCity());
       let validCount = 0;
       let soonCount = 0;
       let expiredCount = 0;
@@ -2748,7 +2918,7 @@
       }
 
       const query = (document.getElementById("regSearch")?.value || "").trim().toLowerCase();
-      const cityFilter = document.getElementById("regFilterCity")?.value || "";
+      const cityFilter = isGCCUser() ? (document.getElementById("regFilterCity")?.value || "") : getAuthCity();
       const statusFilter = document.getElementById("regFilterStatus")?.value || "";
 
       const filtered = enriched
@@ -2797,6 +2967,7 @@
       regPopulateCityDropdowns();
       regRenderTable();
       refreshHomeDashboard();
+      initAuthGate();
       if (window.lucide) { try { lucide.createIcons(); } catch (e) {} }
     }
 
