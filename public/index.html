@@ -799,6 +799,7 @@
                 <tr>
                   <th>City</th>
                   <th>Boat Name</th>
+                  <th>Inspected By</th>
                   <th>Last Inspection Date</th>
                   <th>Days Since Last</th>
                   <th>Weekly Status</th>
@@ -1990,6 +1991,7 @@
           rows.push({
             city,
             boat,
+            inspector: last ? last.inspector : '',
             lastDate: last ? last.date : '',
             daysSince,
             isOverdue
@@ -2049,6 +2051,7 @@
             <tr>
               <td><span class="badge badge-in">${invEscapeHtml(r.city)}</span></td>
               <td><strong>${invEscapeHtml(r.boat)}</strong></td>
+              <td>${r.inspector ? invEscapeHtml(r.inspector) : '<span style="color:var(--muted);font-style:italic;">—</span>'}</td>
               <td>${r.lastDate ? invEscapeHtml(formatDateString(r.lastDate)) : '<span style="color:var(--muted);font-style:italic;">Never</span>'}</td>
               <td>${r.daysSince === null ? '—' : `${r.daysSince} day${r.daysSince === 1 ? '' : 's'}`}</td>
               <td>
@@ -2058,7 +2061,7 @@
               </td>
             </tr>
           `).join('')
-        : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No boats match the selected filter.</td></tr>`;
+        : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">No boats match the selected filter.</td></tr>`;
     }
 
     function inspSwitchTab(tab) {
