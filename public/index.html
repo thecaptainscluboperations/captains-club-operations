@@ -538,6 +538,11 @@
             <i data-lucide="clipboard-check" class="w-4 h-4"></i>
             <span>Active Audit</span>
           </button>
+          <button onclick="inspSwitchTab('schedule')" id="nav-schedule-btn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 bg-white text-[#1f2933] hover:bg-[#f0f4f8] border border-[#d9e2ec]">
+            <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+            <span class="hidden sm:inline">Weekly Status</span>
+            <span id="overdue-count-badge" class="px-2 py-0.5 text-xs bg-[#fdecec] text-[#b42318] rounded-full font-bold ml-1">0</span>
+          </button>
           <button onclick="inspSwitchTab('history')" id="nav-history-btn" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 bg-white text-[#1f2933] hover:bg-[#f0f4f8] border border-[#d9e2ec]">
             <i data-lucide="history" class="w-4 h-4"></i>
             <span class="hidden sm:inline">Saved Logs</span>
@@ -684,75 +689,128 @@
                 <p class="text-xs text-[#616e7c] font-semibold">Check Items</p>
                 <p id="stat-total" class="text-2xl font-black text-[#0b3c5d] mt-0.5">25</p>
               </div>
-              <div class="bg-[#e6f4ea] border border-[#b7e1c4] rounded-xl p-3 text-center">
-                <p class="text-xs text-[#1b7a43] font-bold">Passed (✅)</p>
+              <div class="bg-[#f2fbf5] border border-[#b7e1c4] rounded-xl p-3 text-center">
+                <p class="text-xs text-[#1b7a43] font-semibold">Passed (YES)</p>
                 <p id="stat-yes" class="text-2xl font-black text-[#1b7a43] mt-0.5">0</p>
               </div>
               <div class="bg-[#fdecec] border border-[#fecdca] rounded-xl p-3 text-center">
-                <p class="text-xs text-[#b42318] font-bold">Issues (❎)</p>
-                <p id="stat-no" class="text-2xl font-black text-[#b42318] mt-0.5">1</p>
+                <p class="text-xs text-[#b42318] font-semibold">Issues (NO)</p>
+                <p id="stat-no" class="text-2xl font-black text-[#b42318] mt-0.5">0</p>
               </div>
-              <div class="bg-[#fef3c7] border border-[#fde68a] rounded-xl p-3 text-center">
-                <p class="text-xs text-[#b54708] font-bold">Unchecked / Pending</p>
+              <div class="bg-[#fffbeb] border border-[#fde68a] rounded-xl p-3 text-center">
+                <p class="text-xs text-[#b54708] font-semibold">Pending</p>
                 <p id="stat-pending" class="text-2xl font-black text-[#b54708] mt-0.5">23</p>
               </div>
             </div>
           </div>
 
-          <div class="mt-4 pt-3 border-t border-[#d9e2ec] flex flex-wrap gap-2 items-center justify-between">
-            <div class="flex flex-wrap gap-1.5">
-              <button onclick="setFilter('all')" id="filter-all" class="filter-btn text-xs px-3 py-1.5 rounded-lg font-bold transition bg-[#0b3c5d] text-white">All (23)</button>
-              <button onclick="setFilter('pending')" id="filter-pending" class="filter-btn text-xs px-3 py-1.5 rounded-lg font-bold transition text-[#616e7c] hover:bg-[#f0f4f8]">Pending (23)</button>
-              <button onclick="setFilter('yes')" id="filter-yes" class="filter-btn text-xs px-3 py-1.5 rounded-lg font-bold transition text-[#616e7c] hover:bg-[#f0f4f8]">Passed (YES)</button>
-              <button onclick="setFilter('no')" id="filter-no" class="filter-btn text-xs px-3 py-1.5 rounded-lg font-bold transition text-[#616e7c] hover:bg-[#f0f4f8]">Issues (NO)</button>
+          <div class="mt-4 pt-4 border-t border-[#d9e2ec] flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="setFilter('all')" id="filter-all" class="filter-btn text-xs px-3 py-1.5 rounded-lg font-bold transition bg-[#0b3c5d] text-white">All (23)</button>
+              <button type="button" onclick="setFilter('pending')" id="filter-pending" class="filter-btn text-xs px-3 py-1.5 rounded-lg font-bold transition text-[#616e7c] hover:bg-[#f0f4f8]">Pending (23)</button>
+              <button type="button" onclick="setFilter('yes')" id="filter-yes" class="filter-btn text-xs px-3 py-1.5 rounded-lg font-bold transition text-[#616e7c] hover:bg-[#f0f4f8]">YES ✅</button>
+              <button type="button" onclick="setFilter('no')" id="filter-no" class="filter-btn text-xs px-3 py-1.5 rounded-lg font-bold transition text-[#616e7c] hover:bg-[#f0f4f8]">NO ❎</button>
             </div>
-
-            <div class="flex space-x-2">
-              <button onclick="applyPresetDefaults()" class="text-xs px-3 py-1.5 rounded-lg bg-[#f0f4f8] text-[#1f2933] hover:bg-[#e4ebf1] border border-[#d9e2ec] font-semibold transition flex items-center gap-1.5">
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Items
-              </button>
-              <button onclick="markAllYes()" class="text-xs px-3 py-1.5 rounded-lg bg-[#e6f4ea] text-[#1b7a43] hover:bg-[#d1edd9] border border-[#b7e1c4] font-semibold transition flex items-center gap-1.5">
-                <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> Mark All YES
-              </button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="markAllYes()" class="px-3 py-1.5 rounded-lg bg-[#e6f4ea] hover:bg-[#d1edd9] text-[#1b7a43] text-xs font-bold border border-[#b7e1c4] transition">Mark All YES</button>
+              <button type="button" onclick="applyPresetDefaults()" class="px-3 py-1.5 rounded-lg bg-[#f0f4f8] hover:bg-[#d9e2ec] text-[#1f2933] text-xs font-bold border border-[#d9e2ec] transition">Reset Items</button>
             </div>
           </div>
         </div>
 
-        <!-- Locked / Warning Banner -->
-        <div id="locked-checklist-warning" class="bg-white border border-[#fde68a] rounded-2xl p-6 text-center space-y-2 shadow-sm">
-          <i id="lock-icon" data-lucide="alert-circle" class="w-8 h-8 text-[#b54708] mx-auto"></i>
-          <h3 id="lock-title" class="text-base font-bold text-[#0b3c5d] uppercase tracking-wider">Deep Cleaning Check Required</h3>
-          <p id="lock-desc" class="text-xs text-[#616e7c] max-w-xl mx-auto">
-            Please confirm boat deep cleaning status above. If deep cleaning is set to <strong class="text-[#1b7a43] underline">YES ✅</strong>, the full inspection checklist will unlock.
-          </p>
+        <!-- Locked Warning Banner -->
+        <div id="locked-checklist-warning" class="rounded-xl p-4 bg-[#fdecec] border border-[#fecdca] text-[#b42318] text-xs font-bold flex items-center gap-2.5">
+          <i data-lucide="lock" class="w-4 h-4 shrink-0"></i>
+          <span>Checklist is locked. Please confirm <strong>Boat Deep Cleaned? = YES</strong> above to begin the weekly inspection.</span>
         </div>
 
-        <!-- Dynamic Checklist Container -->
-        <div id="checklist-container" class="space-y-4 transition-all duration-300 opacity-30 pointer-events-none"></div>
+        <!-- Checklist Container -->
+        <div id="checklist-container" class="space-y-4 opacity-30 pointer-events-none transition-opacity duration-200"></div>
 
-        <!-- Submit Card -->
-        <div id="submit-card" class="bg-white border border-[#d9e2ec] rounded-2xl p-5 shadow-sm space-y-4 opacity-30 pointer-events-none">
+        <!-- General Notes & Save Card -->
+        <div id="submit-card" class="bg-white border border-[#d9e2ec] rounded-2xl p-5 shadow-sm space-y-4 opacity-30 pointer-events-none transition-opacity duration-200">
           <div>
-            <label class="block text-sm font-bold text-[#0b3c5d] mb-2 flex items-center gap-2">
-              <i data-lucide="file-text" class="w-4 h-4 text-[#328cc1]"></i>
-              General Inspection Summary / Action Required Notes
-            </label>
-            <textarea id="general-notes" rows="3" placeholder="Enter overall inspection notes, work orders required, or missing items to restock..." class="w-full bg-white border border-[#d9e2ec] rounded-xl p-3 text-sm text-[#1f2933] focus:outline-none focus:ring-2 focus:ring-[#328cc1] transition placeholder:text-[#9fb3c8]"></textarea>
+            <label for="general-notes" class="block text-xs font-bold text-[#0b3c5d] uppercase tracking-wider mb-1.5">General Remarks / Maintenance Notes</label>
+            <textarea id="general-notes" rows="3" placeholder="Enter any overall observations, defects requiring parts, or follow-up actions..." class="w-full bg-white border border-[#d9e2ec] rounded-xl px-3 py-2 text-xs text-[#1f2933] focus:outline-none focus:ring-2 focus:ring-[#328cc1] transition"></textarea>
           </div>
-
-          <div class="flex flex-col sm:flex-row justify-between items-center gap-4 pt-2">
-            <p class="text-xs text-[#616e7c]">
-              * All checklist items must be evaluated (YES or NO) before generating the final report.
-            </p>
-            <button onclick="saveInspectionReport()" class="w-full sm:w-auto px-8 py-3.5 bg-[#0b3c5d] hover:bg-[#1d5b82] text-white font-extrabold rounded-xl shadow-md transition flex items-center justify-center space-x-2">
-              <i data-lucide="save" class="w-5 h-5"></i>
+          <div class="flex flex-wrap items-center justify-end gap-3">
+            <button type="button" onclick="saveInspectionReport()" class="px-6 py-2.5 rounded-xl bg-[#0b3c5d] hover:bg-[#1d5b82] text-white text-sm font-bold shadow-md transition inline-flex items-center gap-2">
+              <i data-lucide="check-circle" class="w-4 h-4"></i>
               <span>Save &amp; Generate Report</span>
             </button>
           </div>
         </div>
       </div>
 
-      <!-- TAB 2: SAVED LOGS (HISTORY) -->
+      <!-- TAB 2: WEEKLY INSPECTION STATUS / OVERDUE TRACKER -->
+      <div id="tab-schedule" class="hidden space-y-6">
+        <div class="inv-kpis">
+          <div class="inv-kpi">
+            <div class="label">Total Boats</div>
+            <div class="value" id="sched-kpi-total">0</div>
+          </div>
+          <div class="inv-kpi">
+            <div class="label">Up to Date (&le; 7 Days)</div>
+            <div class="value" id="sched-kpi-ok" style="color: var(--success);">0</div>
+          </div>
+          <div class="inv-kpi">
+            <div class="label">Overdue (&gt; 7 Days / Never)</div>
+            <div class="value low" id="sched-kpi-overdue">0</div>
+          </div>
+        </div>
+
+        <div class="bg-white border border-[#d9e2ec] rounded-2xl p-6 shadow-sm">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5 pb-4 border-b border-[#d9e2ec]">
+            <div>
+              <h3 class="text-xl font-bold text-[#0b3c5d] flex items-center gap-2">
+                <i data-lucide="calendar-clock" class="w-5 h-5 text-[#328cc1]"></i>
+                Weekly Inspection &amp; Deep Cleaning Tracker
+              </h3>
+              <p class="text-xs text-[#616e7c] mt-1">Each boat must be inspected at least once every 7 days. Overdue boats are flagged in red.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="sched-city-filter" onchange="renderWeeklySchedule()" class="px-3 py-2 bg-white border border-[#d9e2ec] rounded-xl text-xs font-bold text-[#0b3c5d] focus:outline-none focus:ring-2 focus:ring-[#328cc1]">
+                <option value="ALL">All Cities</option>
+                <option value="DUBAI">DUBAI</option>
+                <option value="ABU DHABI">ABU DHABI</option>
+                <option value="MUSCAT">MUSCAT</option>
+                <option value="AL MANAMA">AL MANAMA</option>
+                <option value="DOHA">DOHA</option>
+                <option value="JEDDAH">JEDDAH</option>
+                <option value="KUWAIT CITY">KUWAIT CITY</option>
+                <option value="RAS AL KHAIMAH">RAS AL KHAIMAH</option>
+              </select>
+              <select id="sched-status-filter" onchange="renderWeeklySchedule()" class="px-3 py-2 bg-white border border-[#d9e2ec] rounded-xl text-xs font-bold text-[#0b3c5d] focus:outline-none focus:ring-2 focus:ring-[#328cc1]">
+                <option value="ALL">All Statuses</option>
+                <option value="OVERDUE">Overdue (&gt; 7 Days / Never)</option>
+                <option value="OK">Up to Date (&le; 7 Days)</option>
+              </select>
+              <input type="text" id="sched-search" oninput="renderWeeklySchedule()" placeholder="Search boat..." class="px-3 py-2 bg-white border border-[#d9e2ec] rounded-xl text-xs text-[#1f2933] focus:outline-none focus:ring-2 focus:ring-[#328cc1]" />
+              <button onclick="inspSwitchTab('inspection')" class="px-3.5 py-2 bg-[#0b3c5d] hover:bg-[#1d5b82] text-xs font-bold rounded-xl text-white transition flex items-center space-x-1.5 shadow-sm">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>Back to Inspection</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="inv-table-wrap">
+            <table class="inv-table">
+              <thead>
+                <tr>
+                  <th>City</th>
+                  <th>Boat Name</th>
+                  <th>Last Inspection Date</th>
+                  <th>Days Since Last</th>
+                  <th>Weekly Status</th>
+                </tr>
+              </thead>
+              <tbody id="schedule-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: SAVED LOGS (HISTORY) -->
       <div id="tab-history" class="hidden space-y-6">
         <!-- Shared Fleet Sync Bar -->
         <div class="bg-white border border-[#bae6fd] rounded-2xl p-4 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
@@ -1202,8 +1260,9 @@
   <!-- ===================================================================== -->
   <script>
     const AUTH_SESSION_KEY = 'captains_club_auth_city';
+    const CITY_ACCESS_PASSWORD = 'TcCp00l$2027';
 
-    // City-to-Email mapping for Firebase Authentication
+    // City-to-Email mapping (retained for reference; Firebase login auth is inactive)
     const CITY_EMAILS = {
       'GCC': 'gcc@cclub.com',
       'DUBAI': 'dxb@cclub.com',
@@ -1216,14 +1275,9 @@
       'DOHA': 'doha@cclub.com'
     };
 
-    // Reverse lookup: map authenticated Firebase email back to City name
-    const EMAIL_TO_CITY = Object.fromEntries(
-      Object.entries(CITY_EMAILS).map(([city, email]) => [email.toLowerCase(), city])
-    );
-
-    // Bridge hooks filled by the Firebase module script below
+    // Bridge hooks (Firebase login authentication is inactive)
     window.firebaseAuthHooks = {
-      signIn: async () => { throw new Error('Authentication service is still initializing. Please try again in a moment.'); },
+      signIn: async () => {},
       signOut: async () => {}
     };
 
@@ -1260,32 +1314,31 @@
 
       const isGcc = city === 'GCC';
 
-      // Inspections module city select & history filter
+      // Inspections module city selectors
       const inspCitySelect = document.getElementById('city-select');
       if (inspCitySelect) {
+        inspCitySelect.value = isGcc ? (inspCitySelect.value || 'ABU DHABI') : city;
         inspCitySelect.disabled = !isGcc;
-        if (!isGcc && FLEET_DIRECTORY[city]) {
-          inspCitySelect.value = city;
-          if (typeof handleCityChange === 'function') handleCityChange();
-        }
+        if (typeof handleCityChange === 'function') handleCityChange();
       }
-      const inspHistFilter = document.getElementById('history-city-filter');
-      if (inspHistFilter) {
-        inspHistFilter.disabled = !isGcc;
-        inspHistFilter.value = isGcc ? 'ALL' : city;
-        if (typeof renderHistoryList === 'function') renderHistoryList();
+      const histCityFilter = document.getElementById('history-city-filter');
+      if (histCityFilter) {
+        histCityFilter.value = isGcc ? 'ALL' : city;
+        histCityFilter.disabled = !isGcc;
+      }
+      const schedCityFilter = document.getElementById('sched-city-filter');
+      if (schedCityFilter) {
+        schedCityFilter.value = isGcc ? 'ALL' : city;
+        schedCityFilter.disabled = !isGcc;
       }
 
-      // Inventory module
+      // Refresh Inventory, Registrations, and Home dashboard for the active city
       if (typeof invPopulateCityDropdown === 'function') invPopulateCityDropdown();
       if (typeof invRenderAll === 'function') invRenderAll();
-
-      // Registrations (Boats Licenses) module
       if (typeof regPopulateCityDropdowns === 'function') regPopulateCityDropdowns();
       if (typeof regRenderTable === 'function') regRenderTable();
-
-      // Landing dashboard
       if (typeof refreshHomeDashboard === 'function') refreshHomeDashboard();
+      if (typeof renderWeeklySchedule === 'function') renderWeeklySchedule();
     }
 
     async function handleAppLogin(e) {
@@ -1294,7 +1347,6 @@
       const password = document.getElementById('login-password')?.value || '';
       const errBox = document.getElementById('login-error-msg');
       const errText = document.getElementById('login-error-text');
-      const submitBtn = e.target.querySelector('button[type="submit"]');
 
       if (!city) {
         if (errText) errText.textContent = 'Please select your city.';
@@ -1302,51 +1354,20 @@
         return;
       }
 
-      const email = CITY_EMAILS[city];
-      if (!email) {
-        if (errText) errText.textContent = 'No email configured for ' + city + '.';
+      if (password !== CITY_ACCESS_PASSWORD) {
+        if (errText) errText.textContent = 'Incorrect password for ' + city + '. Please try again.';
         if (errBox) errBox.classList.remove('hidden');
         return;
       }
 
       if (errBox) errBox.classList.add('hidden');
-      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = '<span>Signing in...</span>';
-      }
-
-      try {
-        await window.firebaseAuthHooks.signIn(email, password);
-        document.getElementById('login-password').value = '';
-        // onAuthStateChanged in the Firebase module handles setting session & unlocking the dashboard
-      } catch (err) {
-        let friendlyMsg = 'Incorrect password for ' + city + '. Please try again.';
-        if (err && err.code === 'auth/too-many-requests') {
-          friendlyMsg = 'Too many failed attempts. Please wait a moment and try again.';
-        } else if (err && err.code === 'auth/user-not-found') {
-          friendlyMsg = 'Account (' + email + ') is not set up in Firebase Auth yet.';
-        } else if (err && err.code === 'auth/network-request-failed') {
-          friendlyMsg = 'Network error. Check your internet connection and try again.';
-        } else if (err && err.message && !err.code) {
-          friendlyMsg = err.message;
-        }
-        if (errText) errText.textContent = friendlyMsg;
-        if (errBox) errBox.classList.remove('hidden');
-      } finally {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.innerHTML = originalBtnHtml;
-        }
-      }
+      try { sessionStorage.setItem(AUTH_SESSION_KEY, city); } catch (err) {}
+      document.getElementById('login-password').value = '';
+      applyLoggedInCity(city);
+      if (typeof showToast === 'function') showToast('Signed in for ' + city, 'check-circle');
     }
 
     async function handleAppLogout() {
-      try {
-        await window.firebaseAuthHooks.signOut();
-      } catch (err) {
-        console.warn('Sign out warning:', err);
-      }
       try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch (err) {}
       const loginScreen = document.getElementById('app-login-screen');
       if (loginScreen) loginScreen.classList.remove('hidden');
@@ -1358,9 +1379,10 @@
     }
 
     function initAuthGate() {
-      // Keep login screen visible until Firebase onAuthStateChanged confirms an active session
       const savedCity = getAuthCity();
-      if (!savedCity) {
+      if (savedCity) {
+        applyLoggedInCity(savedCity);
+      } else {
         const loginScreen = document.getElementById('app-login-screen');
         if (loginScreen) loginScreen.classList.remove('hidden');
       }
@@ -1927,24 +1949,140 @@
     function updateHistoryBadge() {
       const badge = document.getElementById('history-count-badge');
       if (badge) badge.innerText = savedReports.length;
+      if (typeof updateOverdueBadge === 'function') updateOverdueBadge();
+    }
+
+    function getBoatLastInspectionMap() {
+      const map = {};
+      (savedReports || []).forEach(rep => {
+        const city = (rep.city || '').trim().toUpperCase();
+        const boat = (rep.vessel || '').trim();
+        if (!city || !boat || !rep.date) return;
+        const key = `${city}__${boat.toLowerCase()}`;
+        if (!map[key] || new Date(rep.date) > new Date(map[key].date)) {
+          map[key] = { date: rep.date, inspector: rep.inspector || '' };
+        }
+      });
+      return map;
+    }
+
+    function getScheduleRows() {
+      const allowedCities = getVisibleCities();
+      const lastMap = getBoatLastInspectionMap();
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const rows = [];
+
+      Object.entries(FLEET_DIRECTORY).forEach(([city, data]) => {
+        if (!allowedCities.includes(city)) return;
+        (data.boats || []).forEach(boat => {
+          const key = `${city}__${boat.trim().toLowerCase()}`;
+          const last = lastMap[key];
+          let daysSince = null;
+          let isOverdue = true;
+          if (last && last.date) {
+            const lastDate = new Date(last.date + 'T00:00:00');
+            if (!isNaN(lastDate.getTime())) {
+              daysSince = Math.floor((today - lastDate) / (1000 * 60 * 60 * 24));
+              isOverdue = daysSince > 7;
+            }
+          }
+          rows.push({
+            city,
+            boat,
+            lastDate: last ? last.date : '',
+            daysSince,
+            isOverdue
+          });
+        });
+      });
+
+      return rows;
+    }
+
+    function updateOverdueBadge() {
+      const badge = document.getElementById('overdue-count-badge');
+      if (!badge) return;
+      const overdueCount = getScheduleRows().filter(r => r.isOverdue).length;
+      badge.innerText = overdueCount;
+    }
+
+    function renderWeeklySchedule() {
+      const tbody = document.getElementById('schedule-table-body');
+      if (!tbody) return;
+
+      const allRows = getScheduleRows();
+      const okTotal = allRows.filter(r => !r.isOverdue).length;
+      const overdueTotal = allRows.filter(r => r.isOverdue).length;
+
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+      setTxt('sched-kpi-total', allRows.length);
+      setTxt('sched-kpi-ok', okTotal);
+      setTxt('sched-kpi-overdue', overdueTotal);
+      setTxt('overdue-count-badge', overdueTotal);
+
+      const cityFilterEl = document.getElementById('sched-city-filter');
+      const statusFilterEl = document.getElementById('sched-status-filter');
+      const searchEl = document.getElementById('sched-search');
+
+      const cityVal = isGCCUser() ? (cityFilterEl ? cityFilterEl.value : 'ALL') : getAuthCity();
+      const statusVal = statusFilterEl ? statusFilterEl.value : 'ALL';
+      const query = (searchEl ? searchEl.value : '').trim().toLowerCase();
+
+      const filtered = allRows
+        .filter(r => {
+          if (cityVal && cityVal !== 'ALL' && r.city !== cityVal) return false;
+          if (statusVal === 'OVERDUE' && !r.isOverdue) return false;
+          if (statusVal === 'OK' && r.isOverdue) return false;
+          if (query && !r.boat.toLowerCase().includes(query) && !r.city.toLowerCase().includes(query)) return false;
+          return true;
+        })
+        .sort((a, b) => {
+          if (a.isOverdue !== b.isOverdue) return a.isOverdue ? -1 : 1;
+          const da = a.daysSince === null ? 9999 : a.daysSince;
+          const db = b.daysSince === null ? 9999 : b.daysSince;
+          return db - da;
+        });
+
+      tbody.innerHTML = filtered.length
+        ? filtered.map(r => `
+            <tr>
+              <td><span class="badge badge-in">${invEscapeHtml(r.city)}</span></td>
+              <td><strong>${invEscapeHtml(r.boat)}</strong></td>
+              <td>${r.lastDate ? invEscapeHtml(formatDateString(r.lastDate)) : '<span style="color:var(--muted);font-style:italic;">Never</span>'}</td>
+              <td>${r.daysSince === null ? '—' : `${r.daysSince} day${r.daysSince === 1 ? '' : 's'}`}</td>
+              <td>
+                ${r.isOverdue
+                  ? `<span class="badge badge-low">${r.daysSince === null ? 'OVERDUE (Never Inspected)' : 'OVERDUE (> 7 Days)'}</span>`
+                  : `<span class="badge badge-ok">UP TO DATE</span>`}
+              </td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="5" style="text-align:center;color:var(--muted);">No boats match the selected filter.</td></tr>`;
     }
 
     function inspSwitchTab(tab) {
       const tabInspection = document.getElementById('tab-inspection');
+      const tabSchedule = document.getElementById('tab-schedule');
       const tabHistory = document.getElementById('tab-history');
       const btnInspection = document.getElementById('nav-inspection-btn');
+      const btnSchedule = document.getElementById('nav-schedule-btn');
       const btnHistory = document.getElementById('nav-history-btn');
 
-      if (tab === 'inspection') {
-        tabInspection.classList.remove('hidden');
-        tabHistory.classList.add('hidden');
-        btnInspection.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 bg-[#0b3c5d] text-white shadow-sm";
-        btnHistory.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 bg-white text-[#1f2933] hover:bg-[#f0f4f8] border border-[#d9e2ec]";
-      } else {
-        tabInspection.classList.add('hidden');
-        tabHistory.classList.remove('hidden');
-        btnHistory.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 bg-[#0b3c5d] text-white shadow-sm";
-        btnInspection.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 bg-white text-[#1f2933] hover:bg-[#f0f4f8] border border-[#d9e2ec]";
+      const activeClass = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 bg-[#0b3c5d] text-white shadow-sm";
+      const idleClass = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center space-x-2 bg-white text-[#1f2933] hover:bg-[#f0f4f8] border border-[#d9e2ec]";
+
+      if (tabInspection) tabInspection.classList.toggle('hidden', tab !== 'inspection');
+      if (tabSchedule) tabSchedule.classList.toggle('hidden', tab !== 'schedule');
+      if (tabHistory) tabHistory.classList.toggle('hidden', tab !== 'history');
+
+      if (btnInspection) btnInspection.className = (tab === 'inspection' ? activeClass : idleClass) + ' hidden';
+      if (btnSchedule) btnSchedule.className = tab === 'schedule' ? activeClass : idleClass;
+      if (btnHistory) btnHistory.className = tab === 'history' ? activeClass : idleClass;
+
+      if (tab === 'schedule') {
+        renderWeeklySchedule();
+      } else if (tab === 'history') {
         renderHistoryList();
       }
     }
@@ -2127,8 +2265,19 @@
         ` : ''}
 
         <div class="pt-8 border-t border-[#d9e2ec] grid grid-cols-2 gap-8 text-xs text-[#616e7c] print-text-dark">
-          <div><p class="font-bold">Inspector Signature: _______________________</p></div>
-          <div><p class="font-bold">Supervisor Sign-off: _______________________</p></div>
+          <div>
+            <p class="font-bold">Inspector Signature:</p>
+            <div class="mt-2 pb-1 border-b border-[#616e7c] inline-block min-w-[200px]">
+              <span class="text-xl text-[#0b3c5d] print-text-dark" style="font-family: 'Brush Script MT', 'Segoe Script', 'Lucida Handwriting', cursive; font-style: italic; font-weight: 600;">
+                ${invEscapeHtml((report.inspector || 'Inspector').trim().split(/\s+/)[0])}
+              </span>
+            </div>
+            <p class="text-[10px] text-[#616e7c] mt-1 font-mono">Digitally signed by ${invEscapeHtml(report.inspector || 'Inspector')}</p>
+          </div>
+          <div>
+            <p class="font-bold">Supervisor Sign-off:</p>
+            <div class="mt-2 pb-1 border-b border-[#616e7c] inline-block min-w-[200px] h-7"></div>
+          </div>
         </div>
       `;
       modal.classList.remove('hidden');
@@ -2218,32 +2367,24 @@
 
       await window.cloudSyncHooks.publishReport(report);
       inspOpenModal(report);
-    }
 
-    async function deleteReport(reportId) {
-      savedReports = savedReports.filter(r => r.id !== reportId);
-      try { localStorage.setItem('voodoo10_inspections', JSON.stringify(savedReports)); } catch (e) {}
-      await window.cloudSyncHooks.deleteReport(reportId);
-      renderHistoryList();
-      updateHistoryBadge();
-      refreshHomeDashboard();
-      showToast('Record deleted', 'trash-2');
-    }
-
-    function fetchCloudReports(showNotification = false) {
-      window.cloudSyncHooks.refreshCloud(showNotification);
-    }
-
-    function bootstrapInspectionApp() {
+      // Clear all inspection fields back to default and ready for the next inspection
+      if (vesselSelect) vesselSelect.value = '';
+      const inspSelect = document.getElementById('inspector-name');
+      if (inspSelect) inspSelect.value = '';
+      const licInput = document.getElementById('license-exp-date');
+      if (licInput) licInput.value = '';
+      const notesInput = document.getElementById('general-notes');
+      if (notesInput) notesInput.value = '';
+      const shiftSelect = document.getElementById('inspection-shift');
+      if (shiftSelect) shiftSelect.value = 'Morning Shift';
       const dateInput = document.getElementById('inspection-date');
-      if (dateInput && !dateInput.value) dateInput.value = new Date().toISOString().split('T')[0];
-      const citySelect = document.getElementById('city-select');
-      const initialCity = (citySelect && citySelect.value) ? citySelect.value : 'ABU DHABI';
-      if (citySelect && !citySelect.value) citySelect.value = initialCity;
-      populateCityDropdowns(initialCity);
-      initInspectionState();
-      loadSavedReports();
+      if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
+
+      VESSEL_INFO.name = '';
+      VESSEL_INFO.licenseExp = '';
       setDeepCleaningStatus('no', false);
+      initInspectionState();
       updateVesselIdentity();
     }
   </script>
@@ -3069,6 +3210,21 @@
     }
 
     // Bootstrap All Modules
+    function bootstrapInspectionApp() {
+      const dateInput = document.getElementById('inspection-date');
+      if (dateInput && !dateInput.value) {
+        dateInput.value = new Date().toISOString().split('T')[0];
+      }
+      const citySelect = document.getElementById('city-select');
+      const initialCity = citySelect ? citySelect.value : 'ABU DHABI';
+      VESSEL_INFO.city = initialCity;
+      populateCityDropdowns(initialCity);
+      loadSavedReports();
+      setDeepCleaningStatus('no', false);
+      initInspectionState();
+      updateVesselIdentity();
+    }
+
     function bootstrapAll() {
       bootstrapInspectionApp();
       invPopulateCityDropdown();
@@ -3087,12 +3243,6 @@
   <!-- Safe Asynchronous Firebase Cloud Sync Module -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
     const DEFAULT_FIREBASE_CONFIG = {
@@ -3106,7 +3256,7 @@
     };
 
     const appId = typeof __app_id !== 'undefined' ? __app_id : 'captains-club-operations';
-    let db = null, auth = null, currentUser = null;
+    let db = null;
     let unsubscribes = [];
 
     function clearRealtimeSubscriptions() {
@@ -3115,7 +3265,7 @@
     }
 
     function subscribeRealtime() {
-      if (!db || !currentUser) return;
+      if (!db) return;
       clearRealtimeSubscriptions();
 
       // 1. Weekly Inspections Sync
@@ -3165,39 +3315,13 @@
 
         const app = initializeApp(firebaseConfig);
         db = getFirestore(app);
-        auth = getAuth(app);
 
-        // Expose Firebase Email/Password auth methods to the login form
-        window.firebaseAuthHooks.signIn = (email, password) =>
-          signInWithEmailAndPassword(auth, email, password);
-        window.firebaseAuthHooks.signOut = () =>
-          signOut(auth);
-
-        // Drive login state & Firestore sync directly from Google's auth state
-        onAuthStateChanged(auth, (user) => {
-          currentUser = user;
-          if (user && user.email) {
-            const matchedCity = EMAIL_TO_CITY[user.email.toLowerCase()];
-            if (matchedCity) {
-              try { sessionStorage.setItem(AUTH_SESSION_KEY, matchedCity); } catch (e) {}
-              applyLoggedInCity(matchedCity);
-              subscribeRealtime();
-              if (typeof showToast === 'function') showToast('Signed in for ' + matchedCity, 'check-circle');
-            } else {
-              console.warn('Authenticated email not mapped to a city:', user.email);
-            }
-          } else {
-            clearRealtimeSubscriptions();
-            try { sessionStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
-            const loginScreen = document.getElementById('app-login-screen');
-            if (loginScreen) loginScreen.classList.remove('hidden');
-            if (window.lucide) lucide.createIcons();
-          }
-        });
+        // Firebase login authentication is inactive; subscribe directly to Firestore sync
+        subscribeRealtime();
 
         // Inspections Cloud Hooks
         window.cloudSyncHooks.publishReport = async function(report) {
-          if (!db || !currentUser) return;
+          if (!db) return;
           try {
             const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'inspections', report.id);
             await setDoc(docRef, report);
@@ -3208,7 +3332,7 @@
           }
         };
         window.cloudSyncHooks.deleteReport = async function(reportId) {
-          if (!db || !currentUser) return;
+          if (!db) return;
           try {
             const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'inspections', reportId);
             await deleteDoc(docRef);
@@ -3217,21 +3341,21 @@
 
         // Inventory Cloud Hooks
         window.cloudSyncHooks.publishInventoryTx = async function(tx) {
-          if (!db || !currentUser) return;
+          if (!db) return;
           try {
             const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'inventory', String(tx.id));
             await setDoc(docRef, tx);
           } catch (err) { console.warn("Inventory cloud publish warning:", err); }
         };
         window.cloudSyncHooks.deleteInventoryTx = async function(txId) {
-          if (!db || !currentUser) return;
+          if (!db) return;
           try {
             const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'inventory', String(txId));
             await deleteDoc(docRef);
           } catch (err) { console.warn("Inventory cloud delete warning:", err); }
         };
         window.cloudSyncHooks.resetInventoryCloud = async function(oldIds, defaultList) {
-          if (!db || !currentUser) return;
+          if (!db) return;
           try {
             for (const oldId of oldIds) {
               await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'inventory', String(oldId)));
@@ -3244,14 +3368,14 @@
 
         // Boats Licenses Cloud Hooks
         window.cloudSyncHooks.publishRegistration = async function(record) {
-          if (!db || !currentUser) return;
+          if (!db) return;
           try {
             const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'registrations', record.id);
             await setDoc(docRef, record);
           } catch (err) { console.warn("Registration cloud publish warning:", err); }
         };
         window.cloudSyncHooks.deleteRegistration = async function(regId) {
-          if (!db || !currentUser) return;
+          if (!db) return;
           try {
             const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'registrations', regId);
             await deleteDoc(docRef);
